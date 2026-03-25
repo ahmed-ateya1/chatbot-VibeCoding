@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NeuralChat — AI Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════════════════════ -->
+    <aside id="sidebar" class="sidebar open">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">◈</span>
+                <span class="logo-text">NeuralChat</span>
+            </div>
+            <button id="btnNewChat" class="btn-new-chat" title="New conversation">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                New Chat
+            </button>
+        </div>
+
+        <div class="sidebar-search">
+            <input type="text" id="searchHistory" placeholder="Search conversations…" />
+        </div>
+
+        <div class="history-list" id="historyList">
+            <div class="history-empty">No conversations yet</div>
+        </div>
+
+        <!-- Fine-tuning stub link -->
+        <div class="sidebar-footer">
+            <button class="sidebar-footer-btn" id="btnFinetune">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                        d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2" />
+                </svg>
+                Fine-tuning Config
+            </button>
+            <div class="version-tag">v1.0 · Multi-Provider</div>
+        </div>
+    </aside>
+
+    <!-- ═══════════════════════════════════════════════════════
+       MAIN CHAT AREA
+  ══════════════════════════════════════════════════════════ -->
+    <main class="main" id="main">
+
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button id="btnToggleSidebar" class="icon-btn" title="Toggle sidebar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+            </button>
+
+            <div class="model-selector-wrap">
+                <label for="providerSelect" class="sr-only">Provider</label>
+                <select id="providerSelect" class="model-select provider-select">
+                    <option value="huggingface">HuggingFace</option>
+                    <option value="openai">OpenAI</option>
+                </select>
+                <span class="select-divider">/</span>
+                <select id="modelSelect" class="model-select">
+                    <option value="Qwen/Qwen2.5-72B-Instruct">Qwen 2.5 72B</option>
+                </select>
+            </div>
+
+            <div class="topbar-actions">
+                <button id="btnImageGen" class="icon-btn icon-btn--labeled" title="Generate image">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                    <span>Image</span>
+                </button>
+                <button id="btnClearChat" class="icon-btn" title="Clear this conversation">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Messages -->
+        <div class="messages-container" id="messagesContainer">
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-logo">◈</div>
+                <h1>NeuralChat</h1>
+                <p>Multi-provider AI assistant with streaming, vision, TTS &amp; more.</p>
+                <div class="welcome-chips">
+                    <button class="chip" data-prompt="Explain quantum computing in simple terms">Explain quantum
+                        computing</button>
+                    <button class="chip" data-prompt="Write a haiku about the ocean at night">Write a haiku</button>
+                    <button class="chip" data-prompt="What are the top 5 programming languages in 2025?">Top languages
+                        2025</button>
+                    <button class="chip" data-prompt="Summarize the history of the Roman Empire">Roman Empire
+                        summary</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area" id="inputArea">
+
+            <!-- Attachment previews -->
+            <div id="attachmentPreview" class="attachment-preview hidden"></div>
+
+            <!-- Chat Controls (shown when there are messages) -->
+            <div class="chat-controls hidden" id="chatControls">
+                <button id="btnRegenerate" class="ctrl-btn" title="Regenerate last response">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <polyline points="1 4 1 10 7 10" />
+                        <path d="M3.51 15a9 9 0 1 0 .49-4.5" />
+                    </svg>
+                    Regenerate
+                </button>
+                <button id="btnEditLast" class="ctrl-btn" title="Edit last message">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>
+                    Edit Last
+                </button>
+                <button id="btnDeleteLast" class="ctrl-btn ctrl-btn--danger" title="Delete last exchange">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                    Delete Last
+                </button>
+            </div>
+
+            <div class="input-row">
+                <!-- File/image attach -->
+                <button class="attach-btn" id="btnAttach" title="Attach file or image">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                    </svg>
+                </button>
+                <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.md,.csv,.json" hidden />
+
+                <!-- STT button -->
+                <button class="attach-btn" id="btnMic" title="Voice input (Whisper STT)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" y1="19" x2="12" y2="23" />
+                        <line x1="8" y1="23" x2="16" y2="23" />
+                    </svg>
+                </button>
+
+                <textarea id="messageInput" placeholder="Message NeuralChat…" rows="1" maxlength="8000"></textarea>
+
+                <button class="send-btn" id="btnSend" title="Send">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="22" y1="2" x2="11" y2="13" />
+                        <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                    </svg>
+                </button>
+            </div>
+            <div class="input-footer">
+                NeuralChat can make mistakes. Verify important information. &nbsp;|&nbsp;
+                <span id="tokenCount">0 chars</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════
+       IMAGE GEN MODAL
+  ══════════════════════════════════════════════════════════ -->
+    <div id="imageGenModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Image Generation</h3>
+                <button class="modal-close" id="closeImageModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="imagePrompt" placeholder="Describe the image you want…" rows="3"></textarea>
+                <div class="modal-row">
+                    <label>Provider</label>
+                    <select id="imageProvider">
+                        <option value="huggingface">HuggingFace (SDXL) — Free</option>
+                        <option value="openai">OpenAI DALL-E 3</option>
+                    </select>
+                </div>
+                <div class="modal-row">
+                    <label>Size (OpenAI only)</label>
+                    <select id="imageSize">
+                        <option value="1024x1024">1024×1024</option>
+                        <option value="1792x1024">1792×1024</option>
+                        <option value="1024x1792">1024×1792</option>
+                    </select>
+                </div>
+                <button class="btn-primary" id="btnGenerateImage">Generate</button>
+                <div id="imageResult" class="image-result hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+       FINE-TUNING MODAL
+  ══════════════════════════════════════════════════════════ -->
+    <div id="finetuneModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-box modal-box--wide">
+            <div class="modal-header">
+                <h3>Fine-tuning Configuration</h3>
+                <button class="modal-close" id="closeFinetuneModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="finetune-note">
+                    ⚠️ Fine-tuning requires an OpenAI API key and a JSONL training dataset.
+                    This is a configuration stub — integrate your dataset and trigger via the server API.
+                </div>
+                <div class="modal-row">
+                    <label>Base Model</label>
+                    <select id="ftModel">
+                        <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                        <option value="gpt-4o-mini">GPT-4o Mini</option>
+                    </select>
+                </div>
+                <div class="modal-row">
+                    <label>Training file path (JSONL)</label>
+                    <input type="text" id="ftFile" placeholder="e.g. ./training_data.jsonl" />
+                </div>
+                <div class="modal-row">
+                    <label>Model suffix</label>
+                    <input type="text" id="ftSuffix" value="my-assistant" />
+                </div>
+                <div class="modal-row">
+                    <label>Epochs</label>
+                    <input type="number" id="ftEpochs" value="3" min="1" max="10" />
+                </div>
+                <button class="btn-primary" id="btnSubmitFinetune">Submit Fine-tune Job</button>
+                <pre id="ftResult" class="ft-result hidden"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- TTS audio player (hidden) -->
+    <audio id="ttsPlayer" hidden></audio>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
